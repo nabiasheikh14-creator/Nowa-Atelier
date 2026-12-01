@@ -9,6 +9,8 @@ import { spineArt, spineAuthor, spineTitle } from "@/lib/spine-design";
 import { hashString } from "@/lib/random";
 import { BookPopup } from "./BookPopup";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signInHref, signOut } from "@/components/rooms/RoomTools";
 import type { RoomContext } from "@/lib/room-page";
 import type { DialogName } from "@/components/rooms/RoomTools";
 
@@ -38,6 +40,7 @@ export function ShelfBrowser({
   onDialog: (name: DialogName) => void;
 }) {
   const [query, setQuery] = useState("");
+  const pathname = usePathname();
   const [moreChips, setMoreChips] = useState(false);
   const filter = place.filter;
 
@@ -122,11 +125,26 @@ export function ShelfBrowser({
               <Link className="sv-room" href="/rooms">
                 Other rooms
               </Link>
-              {context.roomsOpen && (
-                <Link className="sv-room" href={context.viewerHandle ? `/@${context.viewerHandle}` : "/join"}>
-                  {context.viewerHandle ? "Your room" : "Make your own room"}
-                </Link>
-              )}
+              {context.roomsOpen &&
+                (context.viewerHandle ? (
+                  <>
+                    <Link className="sv-room" href={`/@${context.viewerHandle}`}>
+                      Your room
+                    </Link>
+                    <button type="button" className="sv-room" onClick={() => void signOut()}>
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link className="sv-room" href={signInHref(pathname)}>
+                      Sign in
+                    </Link>
+                    <Link className="sv-room" href="/join">
+                      Make your own room
+                    </Link>
+                  </>
+                ))}
             </>
           )}
         </div>
