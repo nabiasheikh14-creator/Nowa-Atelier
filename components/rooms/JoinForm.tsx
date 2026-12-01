@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { safeNext } from "@/lib/safe-next";
 import { call } from "./RoomTools";
 
 /** One card, two doors: make a room, or sign back in to yours. */
-export function JoinForm() {
-  const [mode, setMode] = useState<"new" | "back">("new");
+export function JoinForm({ initialMode = "new", next = null }: { initialMode?: "new" | "back"; next?: string | null }) {
+  const [mode, setMode] = useState<"new" | "back">(initialMode);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [handle, setHandle] = useState("");
@@ -17,7 +18,8 @@ export function JoinForm() {
     setError(null);
     try {
       const result = await call<{ handle: string | null }>(mode === "new" ? "/api/account/signup" : "/api/account/signin", "POST", data);
-      window.location.replace(`${window.location.origin}/${result.handle ? `@${result.handle}` : ""}`);
+      const back = mode === "back" ? safeNext(next) : null;
+      window.location.replace(`${window.location.origin}${back ?? `/${result.handle ? `@${result.handle}` : ""}`}`);
     } catch (problem) {
       setError((problem as Error).message);
       setBusy(false);
@@ -94,7 +96,11 @@ export function JoinForm() {
         <button className="ink-button wide" type="submit" disabled={busy}>
           {busy ? (mode === "new" ? "Making your room…" : "Signing in…") : mode === "new" ? "Make my room" : "Sign in"}
         </button>
-        {mode === "new" && <p className="muted small">Your room starts private. You choose when to open it.</p>}
+        {mode === "new" ? (
+          <p className="muted small">Your room starts private. You choose when to open it.</p>
+        ) : (
+          <p className="muted small">You stay signed in on this device for 30 days.</p>
+        )}
       </form>
     </>
   );

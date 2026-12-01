@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { readGoodreadsExport, type GoodreadsRow } from "@/lib/goodreads";
 import { shelfInfo } from "@/lib/genres";
@@ -41,6 +42,7 @@ export function RoomMenu({
   onDialog: (name: DialogName) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -105,6 +107,9 @@ export function RoomMenu({
               <Link role="menuitem" href="/rooms">
                 Visit other rooms
               </Link>
+              <button type="button" role="menuitem" onClick={() => void signOut()}>
+                Sign out
+              </button>
             </>
           ) : (
             <>
@@ -112,17 +117,44 @@ export function RoomMenu({
               <Link role="menuitem" href="/rooms">
                 Visit other rooms
               </Link>
-              {context.roomsOpen && (
-                <Link role="menuitem" href={context.viewerHandle ? `/@${context.viewerHandle}` : "/join"}>
-                  {context.viewerHandle ? "Go to your room" : "Make your own room"}
-                </Link>
-              )}
+              {context.roomsOpen &&
+                (context.viewerHandle ? (
+                  <>
+                    <Link role="menuitem" href={`/@${context.viewerHandle}`}>
+                      Go to your room
+                    </Link>
+                    <button type="button" role="menuitem" onClick={() => void signOut()}>
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <hr />
+                    <Link role="menuitem" href={signInHref(pathname)}>
+                      Sign in
+                    </Link>
+                    <Link role="menuitem" href="/join">
+                      Make your own room
+                    </Link>
+                  </>
+                ))}
             </>
           )}
         </div>
       )}
     </div>
   );
+}
+
+/** Signs out and reloads the page you're on, now as a visitor. */
+export async function signOut() {
+  await call("/api/account/signout", "POST", {}).catch(() => null);
+  window.location.reload();
+}
+
+/** The sign-in page, coming back here afterwards. */
+export function signInHref(path: string | null) {
+  return path && path !== "/signin" ? `/signin?next=${encodeURIComponent(path)}` : "/signin";
 }
 
 // ——— dialogs ———
@@ -469,11 +501,6 @@ function RoomSettings({ context, onClose }: { context: RoomContext; onClose: () 
       setError((problem as Error).message);
       setSaving(false);
     }
-  }
-
-  async function signOut() {
-    await call("/api/account/signout", "POST", {}).catch(() => null);
-    window.location.replace(window.location.origin);
   }
 
   return (

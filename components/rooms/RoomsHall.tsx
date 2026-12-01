@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { signInHref, signOut } from "./RoomTools";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { HallBook, HallRoom } from "@/lib/rooms";
@@ -77,11 +78,26 @@ export function RoomsHall({ rooms, viewer, roomsOpen }: { rooms: Room[]; viewer:
             <Link className="sv-room" href="/">
               The library
             </Link>
-            {roomsOpen && (
-              <Link className="sv-room" href={viewer ? `/@${viewer.handle}` : "/join"}>
-                {viewer ? "Your room" : "Make your own room"}
-              </Link>
-            )}
+            {roomsOpen &&
+              (viewer ? (
+                <>
+                  <Link className="sv-room" href={`/@${viewer.handle}`}>
+                    Your room
+                  </Link>
+                  <button type="button" className="sv-room" onClick={() => void signOut()}>
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link className="sv-room" href={signInHref("/rooms")}>
+                    Sign in
+                  </Link>
+                  <Link className="sv-room" href="/join">
+                    Make your own room
+                  </Link>
+                </>
+              ))}
           </span>
         </div>
       </header>
