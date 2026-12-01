@@ -99,7 +99,9 @@ export function JoinForm({ initialMode = "new", next = null }: { initialMode?: "
         {mode === "new" ? (
           <p className="muted small">Your room starts private. You choose when to open it.</p>
         ) : (
-          <p className="muted small">You stay signed in on this device for 30 days.</p>
+          <p className="muted small">
+            You stay signed in on this device for 30 days. <a href="/forgot">Forgot your password?</a>
+          </p>
         )}
       </form>
     </>
